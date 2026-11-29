@@ -732,7 +732,7 @@ func _perform_action(actor: Node, kind: String, payload: Dictionary) -> Dictiona
 					event.pressed = true
 					actor.call("_unhandled_input",event)
 				"pick":
-					if not try_shared_tool_pickup(actor): actor.get("carry").call("try_pick",false)
+					if not try_shared_tool_pickup(actor): actor.get("carry").call("try_pick",false,false)
 				"drop":
 					actor.call("drop_active_tool")
 					actor.get("hand").call("drop_held")

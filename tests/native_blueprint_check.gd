@@ -40,8 +40,8 @@ func _run() -> void:
 	var build: Node = player.get("build")
 	build.set("builds",manager)
 	var mod: RefCounted = load("res://mods/ftn_coop/guest_blueprints.gd").new()
-	var source := {"id":"isolated-deck","name":"Deck","mk":1,"rows":[{"type":"platform","position":Vector3(0,0.2,0),"span":Vector2(2,2)}],"tags":[],"orders":[],"paints":[],"pins":[],"unplugged":[],"feeds":[]}
-	var body := {"blueprint":source,"at":Vector3.ZERO,"turns":0,"auto_connect":false,"locked":true}
+	var source := {"id":"isolated-deck","name":"Deck","mk":1,"rows":[{"type":"platform","position":Vector3(0,0.2,0),"span":Vector2(2,2)}],"tags":[],"orders":[],"paints":[],"pins":[],"unplugged":[],"feeds":[],"clocks":[]}
+	var body := {"blueprint":source,"at":Vector3.ZERO,"turns":0,"auto_connect":false,"locked":true,"height":null,"push":0.0}
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	print("NATIVE BLUEPRINT eye=",player.call("eye_position")," groups=",manager.get("groups"))
@@ -69,6 +69,25 @@ func _run() -> void:
 	var blocked: Dictionary = mod.apply_host(player,body)
 	print("NATIVE BLUEPRINT overlap=",blocked," money=",state.get("money"))
 	if blocked.ok or after!=float(state.get("money")) or manager.get("platforms").size()!=1:
+		get_tree().quit(1)
+		return
+	var socket_at := Vector3(0,0.2,0)
+	var socket_source := source.duplicate(true)
+	socket_source.id = "isolated-socket"
+	socket_source.rows = [{"type":"platform","position":socket_at,"span":Vector2(8,8)},
+		{"type":"assembler","position":socket_at,"yaw":0.0,"recipe":"reinforced"}]
+	socket_source.clocks = [[socket_at,1.0,Transform3D(Basis.IDENTITY,Vector3(0,1,0))]]
+	var socket_body := body.merged({"blueprint":socket_source,"at":Vector3(8,0,0)},true)
+	player.position = Vector3(8,0,5)
+	await get_tree().physics_frame
+	for id in ["straw_panel","hay_rod","wire_spool"]:
+		state.call("depot_add",id,20)
+	var placed: Dictionary = mod.apply_host(player,socket_body)
+	var registry: Object = manager.get("clocks")
+	var machines: Array = manager.call("every_placed").filter(func(node): return node.get_script().resource_path.ends_with("/assembler.gd"))
+	var socket: Node = registry.call("socket_of",machines[0]) if machines.size()==1 else null
+	print("NATIVE BLUEPRINT socket=",placed," machine_count=",machines.size()," socket=",socket," money=",state.get("money"))
+	if not placed.ok or socket==null or socket.get("count")!=0 or float(state.get("money"))>=after:
 		get_tree().quit(1)
 		return
 	print("NATIVE BLUEPRINT PASS")

@@ -9,9 +9,11 @@ const GHOST := "res://scripts/build/blueprint_ghost.gd"
 const BUILD_MANAGER := "res://scripts/build/build_manager.gd"
 const SLOT := "bp:"
 const MAX_ROWS := 512
+const PLACEMENT_LIMIT := 2048.0
+const PUSH_LIMIT := 40.0
 const MAX_ENCODED := 1024*1024
 const MAX_COMPRESSED := 44*1024
-const BLUEPRINT_FIELDS := ["id","name","mk","rows","tags","orders","paints","pins","unplugged","feeds"]
+const BLUEPRINT_FIELDS := ["id","name","mk","rows","tags","orders","paints","pins","unplugged","feeds","clocks"]
 const PAIR_FIELDS := ["tags","orders","paints","pins","feeds"]
 const ENDPOINT_ROWS := ["railing","wall","roof","conveyor","enclosed_conveyor","underground_belt","water_main","underground_pipe","belt_gate"]
 const BOOLEAN_FIELDS := ["off","glass","windowed","floor_ports","floor_back","tee","cross","down","shut","double"]
@@ -41,7 +43,9 @@ func placement_payload(player: Node) -> Dictionary:
 	var native: Dictionary = placer.get("bp").call("to_dict")
 	var blueprint := {}
 	for key in BLUEPRINT_FIELDS: blueprint[key] = native[key]
+	var height: float = placer.get("height")
 	var payload := {
+		"height":null if is_nan(height) else height, "push":placer.get("push"),
 		"blueprint":blueprint, "at":at, "turns":placer.get("turns"),
 		"auto_connect":placer.get("auto_connect"), "locked":placer.get("locked"),
 	}
@@ -81,7 +85,7 @@ func apply_host(actor: Node, payload: Dictionary) -> Dictionary:
 	var side := float(designer.call("side_of",source.mk))
 	var half := side*0.5+0.5
 	var eye: Vector3 = actor.call("eye_position")
-	var max_reach := maxf(float(tool.get("_reach")),side*0.5+7.0)
+	var max_reach := maxf(float(tool.get("_reach")),side*0.5+7.0)+maxf(0.0,float(payload.push))
 	if eye.distance_to(payload.at)>max_reach+1.0: return _error("OUT_OF_REACH")
 	var native_rows: Script = load(ROWS)
 	var shape: Dictionary = native_rows.get_script_constant_map().get("FIXTURE_PARAMS",{})
@@ -93,7 +97,11 @@ func apply_host(actor: Node, payload: Dictionary) -> Dictionary:
 	native.format = 1
 	var blueprint: Object = load(BLUEPRINT).call("from_dict",native)
 	if blueprint==null or blueprint.get("rows").size()!=source.rows.size(): return _error("ACTION_INVALID")
-	var prices := _identify_rows(blueprint.get("rows"))
+	if blueprint.get("clocks").size()!=source.clocks.size(): return _error("ACTION_INVALID")
+	var socket_rows: Array = blueprint.get("clocks")
+	var clock_registry: Object = tool.get("builds").get("clocks")
+	if not socket_rows.is_empty() and not is_instance_valid(clock_registry): return _error("CAPABILITY_MISSING")
+	var prices := _identify_rows(blueprint.get("rows"),socket_rows,clock_registry)
 	if not prices.ok: return prices
 	blueprint.set("ids",prices.value.ids)
 	blueprint.set("costs",prices.value.costs)
@@ -101,8 +109,11 @@ func apply_host(actor: Node, payload: Dictionary) -> Dictionary:
 	return _place(tool,blueprint,prices.value.costs,payload)
 
 func _valid_payload(payload: Dictionary) -> bool:
-	if payload.size()!=5 or not payload.get("at") is Vector3 or not payload.at.is_finite() or payload.at.length()>2048.0:
+	if payload.size()!=7 or not payload.get("at") is Vector3 or not payload.at.is_finite() or payload.at.length()>PLACEMENT_LIMIT:
 		return false
+	if not payload.has("height") or (payload.height!=null and not _number(payload.height,PLACEMENT_LIMIT)):
+		return false
+	if not _number(payload.get("push"),PUSH_LIMIT): return false
 	if typeof(payload.get("turns"))!=TYPE_INT or payload.turns<0 or payload.turns>3:
 		return false
 	if not payload.get("auto_connect") is bool or not payload.get("locked") is bool:
@@ -206,10 +217,18 @@ func _valid_annotations(source: Dictionary, half: float) -> bool:
 			elif not _integer(pair[1],-1,256): return false
 	for at in source.unplugged:
 		if not _point(at,half): return false
+	var at_socket := {}
+	for entry in source.clocks:
+		if not entry is Array or entry.size()!=3 or not _point(entry[0],half) or at_socket.has(entry[0]): return false
+		if not _number(entry[1],1.0) or entry[1]<0.01: return false
+		if not _valid_field(entry[2],SHAPE_XFORM,"","",half): return false
+		at_socket[entry[0]] = true
 	return true
 
-func _identify_rows(rows: Array) -> Dictionary:
+func _identify_rows(rows: Array, sockets: Array, clock_registry: Object) -> Dictionary:
 	var scratch: Node = load(BUILD_MANAGER).new()
+	var socket_targets := {}
+	for entry in sockets: socket_targets[entry[0]] = false
 	var ids := PackedStringArray()
 	var costs := PackedFloat32Array()
 	ids.resize(rows.size())
@@ -236,14 +255,22 @@ func _identify_rows(rows: Array) -> Dictionary:
 			break
 		ids[index] = id
 		costs[index] = cost
+		if building is Node3D and socket_targets.has(building.position) and clock_registry.call("clockable",building):
+			if socket_targets[building.position]:
+				valid = false
+				break
+			socket_targets[building.position] = true
 	scratch.free()
-	return _ok({"ids":ids,"costs":costs}) if valid else _error("ACTION_INVALID")
+	return _ok({"ids":ids,"costs":costs}) if valid and not socket_targets.values().has(false) else _error("ACTION_INVALID")
 
 func _place(tool: Node3D, blueprint: Object, fixed: PackedFloat32Array, payload: Dictionary) -> Dictionary:
 	var placer: Object = load(PLACER).new(tool)
 	placer.set("bp",blueprint)
 	placer.set("turns",payload.turns)
 	placer.set("auto_connect",payload.auto_connect)
+	# Native automatic height is NaN. Use null for it on the wire.
+	placer.set("height",NAN if payload.height==null else float(payload.height))
+	placer.set("push",float(payload.push))
 	placer.set("_fixed",fixed)
 	var at: Vector3 = payload.at
 	if not payload.locked:

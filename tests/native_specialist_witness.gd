@@ -106,10 +106,14 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 	var module: RefCounted = load("res://mods/ftn_coop/guest_blueprints.gd").new()
 	if not module.in_hand(player): return _error("BLUEPRINT_CATALOG_SELECTION",result)
 	var placer: Object = player.get("build").get("blueprint_placer")
-	placer.set("locked",true)
-	placer.set("_at",at)
+	placer.set("locked",false)
+	placer.set("height",1.5)
+	placer.set("push",2.0)
+	await tree.physics_frame
 	var payload: Dictionary = module.placement_payload(player)
 	if not payload.ok: return _error("BLUEPRINT_PREVIEW_"+payload.code,result)
+	if not is_equal_approx(payload.value.at.y,1.5) or payload.value.push!=2.0: return _error("BLUEPRINT_OFFSETS",result)
+	at = payload.value.at
 	var seq: int = runtime.network._sequence+1
 	runtime._on_primary("dig",{"pressed":true})
 	var placement: Dictionary = await _wait_result(check,seq)

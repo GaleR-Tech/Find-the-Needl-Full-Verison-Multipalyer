@@ -4,13 +4,15 @@ const MODULE := "res://mods/ftn_coop/guest_blueprints.gd"
 
 class LocalBlueprint extends RefCounted:
 	func to_dict() -> Dictionary:
-		return {"id":"local-7","name":"Deck","mk":1,"rows":[{"type":"platform","position":Vector3.ZERO,"span":Vector2(2,2)}],"tags":[],"orders":[],"paints":[],"pins":[],"unplugged":[],"feeds":[],"ids":["deck"],"costs":[5.0]}
+		return {"id":"local-7","name":"Deck","mk":1,"rows":[{"type":"platform","position":Vector3.ZERO,"span":Vector2(2,2)}],"tags":[],"orders":[],"paints":[],"pins":[],"unplugged":[],"feeds":[],"clocks":[[Vector3.ZERO,1.0,Transform3D.IDENTITY]],"ids":["deck"],"costs":[5.0]}
 
 class LocalPlacer extends RefCounted:
 	var bp := LocalBlueprint.new()
 	var turns := 2
 	var locked := true
 	var auto_connect := false
+	var height := 1.5
+	var push := 3.0
 	var onto: Node
 	var _at := Vector3(4,0,1)
 	func _landing() -> Vector3: return _at
@@ -41,12 +43,19 @@ func run(_tree: SceneTree) -> Array:
 	var request: Dictionary = module.placement_payload(player)
 	if not request.ok or request.value.at!=Vector3(4,0,1) or request.value.turns!=2 or request.value.auto_connect:
 		errors.append("The request lost the native placement target, orientation or options.")
+	if request.ok and (request.value.get("height")!=1.5 or request.value.get("push")!=3.0):
+		errors.append("V19.6 blueprint requests must carry the preview height and distance.")
+	if request.ok and request.value.blueprint.get("clocks")!=[[Vector3.ZERO,1.0,Transform3D.IDENTITY]]:
+		errors.append("Native needle socket placement data must travel with guest blueprints.")
 	if request.ok and (request.value.blueprint.has("ids") or request.value.blueprint.has("costs")):
 		errors.append("The request sent client-derived build ids or prices.")
 	if request.ok:
 		for invalid in [
 			{"at":Vector3.INF},
 			{"turns":4},
+			{"height":INF},
+			{"push":41.0},
+			{"push":"near"},
 			{"blueprint":{"path":"user://my-file.blueprint"}},
 		]:
 			var altered: Dictionary = request.value.duplicate(true)
@@ -54,9 +63,23 @@ func run(_tree: SceneTree) -> Array:
 			if module.apply_host(null,altered).code!="ACTION_INVALID":
 				errors.append("Accepted malformed network blueprint fields: "+str(invalid.keys()))
 		var invalid: Dictionary = request.value.duplicate(true)
+		var annotations: Dictionary = request.value.blueprint.duplicate(true)
+		for clocks in [
+			[[Vector3.ZERO,1.0]],
+			[[Vector3.ZERO,2.0,Transform3D.IDENTITY]],
+			[[Vector3.ZERO,1.0,Transform3D(Basis.IDENTITY,Vector3.INF)]],
+			[[Vector3.ZERO,1.0,Transform3D.IDENTITY],[Vector3.ZERO,1.0,Transform3D.IDENTITY]],
+		]:
+			annotations.clocks = clocks
+			if module._valid_annotations(annotations,6.0):
+				errors.append("Malformed or duplicate needle sockets must be rejected before native placement.")
 		invalid.blueprint.costs = [0.0]
 		if module.apply_host(null,invalid).code!="ACTION_INVALID":
 			errors.append("Accepted client-supplied prices.")
+	player.build.blueprint_placer.height = NAN
+	var automatic: Dictionary = module.placement_payload(player)
+	if not automatic.ok or not automatic.value.has("height") or automatic.value.height!=null:
+		errors.append("Automatic height must reach the wire as a null value.")
 	if not InputMap.has_action("build_cancel"): InputMap.add_action("build_cancel")
 	var cancel := InputEventAction.new()
 	cancel.action = &"build_cancel"

@@ -17,15 +17,15 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("FTN-Coop Full Game Setup")]
 [assembly: AssemblyProduct("FTN-Coop Full Game")]
-[assembly: AssemblyVersion("0.2.2.0")]
-[assembly: AssemblyFileVersion("0.2.2.0")]
+[assembly: AssemblyVersion("0.2.3.0")]
+[assembly: AssemblyFileVersion("0.2.3.0")]
 
 internal enum SetupLanguage { German, English }
 
 internal static class Program
 {
-    internal const string CurrentVersion = "0.2.2";
-    internal const string SupportedBuild = "26825799";
+    internal const string CurrentVersion = "0.2.3";
+    internal const string SupportedBuild = "27008610";
     internal const string ProjectUrl = "https://github.com/GaleR-Tech/Find-the-Needl-Full-Verison-Multipalyer";
     internal const string SupportUrl = "https://buymeacoffee.com/galertech";
     private const string SteamApp = "5160800";

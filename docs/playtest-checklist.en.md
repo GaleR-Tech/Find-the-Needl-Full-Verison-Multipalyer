@@ -2,7 +2,7 @@
 
 English · [Deutsch](playtest-checklist.md)
 
-Version 0.2.2 · Steam purchase edition V18.6 Beta (build 26825799).
+Version 0.2.3 · Steam purchase edition V19.6 (build 27008610).
 No one has been contacted or invited automatically.
 
 ## First, two people

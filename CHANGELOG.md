@@ -1,5 +1,19 @@
 # Changelog / Änderungen
 
+## 0.2.3 · V19.6
+
+### English
+
+- Supports Find The Needle V19.6 (Steam build 27008610). Everyone in the lobby needs the same game build and mod version.
+- Guest blueprint placement preserves the height and distance set in the preview. Needle sockets are built empty, as in the base game.
+- The interact binding picks up loose objects and leaves conveyor cargo in place.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.6 (Steam-Build 27008610). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Beim Platzieren von Gast-Blaupausen übernimmt der Host die Höhe und den Abstand aus der Vorschau. Nadelsteckplätze werden leer mitgebaut.
+- Die Interaktionstaste hebt lose Gegenstände auf. Förderbandladung bleibt dabei auf dem Band.
+
 ## 0.2.2 · V18.6 Beta
 
 ### English

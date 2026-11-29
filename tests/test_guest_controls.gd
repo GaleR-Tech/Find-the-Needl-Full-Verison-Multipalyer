@@ -48,7 +48,11 @@ class World extends Node:
 class EmptyHands extends Node:
 	var load_amount := 1
 	func drop_held() -> void: load_amount = 0
+	var pickup_options := []
 	func drop_all() -> void: load_amount = 0
+	func try_pick(hand_only: bool=false, from_belt: bool=true) -> bool:
+		pickup_options = [hand_only,from_belt]
+		return true
 
 class LoadedPlayer extends Player:
 	var hand := EmptyHands.new()
@@ -181,6 +185,9 @@ func run(_tree: SceneTree) -> Array[String]:
 	if player.build.placed!=1: errors.append("Successive placement clicks must preserve the native multi-step build operation.")
 	var loaded := LoadedPlayer.new()
 	loaded.current_tool = 1
+	var pick: Dictionary = adapter._perform_action(loaded,"item_interact",{"operation":"pick"})
+	if not pick.ok or loaded.carry.pickup_options!=[false,false]:
+		errors.append("The V19.6 use binding must pick up loose props without taking cargo off a conveyor.")
 	var secondary: Dictionary = adapter._perform_action(loaded,"item_interact",{"operation":"secondary"})
 	if not secondary.ok or loaded.load_amount!=0 or loaded.current_tool!=1:
 		errors.append("A guest secondary action must use native emptying behavior while keeping the equipped tool.")
