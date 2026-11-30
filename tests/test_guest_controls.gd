@@ -99,6 +99,23 @@ class LoadPlayer extends Player:
 		add_child(shovel)
 		add_child(pitchfork)
 
+class Forcetron extends Node:
+	var reach := 0
+	var only_kind := ""
+	var active := true
+	var repaints := 0
+	func step_reach() -> void: reach = (reach+1)%3
+	func toggle_filter() -> void: only_kind = "paper_roll" if only_kind.is_empty() else ""
+	func is_active() -> bool: return active
+	func _paint_mode() -> void: repaints += 1
+	func _tell_strip(_lit: bool) -> void: pass
+
+class ForcetronPlayer extends Player:
+	var forcetron := Forcetron.new()
+	func _init() -> void:
+		if build.get_parent()==null: add_child(build)
+		add_child(forcetron)
+
 func run(_tree: SceneTree) -> Array[String]:
 	var adapter: RefCounted = load("res://mods/ftn_coop/game_adapter.gd").new()
 	for method in ["local_player_body","select_local_tool","select_local_build","guest_options","set_local_look","shared_summary","pump_local_preview"]:
@@ -183,6 +200,44 @@ func run(_tree: SceneTree) -> Array[String]:
 	adapter._perform_action(player,"place",{"id":"cabinet"})
 	adapter._perform_action(player,"place",{"id":"cabinet"})
 	if player.build.placed!=1: errors.append("Successive placement clicks must preserve the native multi-step build operation.")
+	var local_force := ForcetronPlayer.new()
+	var remote_force := ForcetronPlayer.new()
+	local_force.current_tool = 8
+	remote_force.current_tool = 8
+	adapter.nodes.player = local_force
+	adapter.set_local_peer(2)
+	for action in ["forcetron_mode","forcetron_filter"]:
+		var registered := InputMap.has_action(action)
+		if not registered: InputMap.add_action(action)
+		var key := InputEventAction.new()
+		key.action = action
+		key.pressed = true
+		if not adapter.has_method("capture_forcetron_input") or adapter.capture_forcetron_input(key)!=action:
+			errors.append("The guest must forward the native Forcetron binding: "+action)
+		if not registered: InputMap.erase_action(action)
+		adapter.guest_mode = false
+		var applied: Dictionary = adapter._perform_action(remote_force,"item_interact",{"operation":action})
+		adapter.guest_mode = true
+		if not applied.ok:
+			errors.append("Forcetron changes must use the host's native tool: "+action)
+		else:
+			var repaints := local_force.forcetron.repaints
+			var event := {"kind":"item_interact","actor":3,"patch":{},"forcetron":applied.value}
+			adapter.apply_confirmed_event(event)
+			if local_force.forcetron.repaints!=repaints: errors.append("Another guest's settings must remain separate.")
+			event.actor = 2
+			adapter.apply_confirmed_event(event)
+	if remote_force.forcetron.reach!=1 or remote_force.forcetron.only_kind!="paper_roll":
+		errors.append("Filter and range must change on the requesting native controller.")
+	if local_force.forcetron.reach!=1 or local_force.forcetron.only_kind!="paper_roll":
+		errors.append("The guest HUD must reflect the host's confirmed filter and range.")
+	remote_force.current_tool = 1
+	adapter.guest_mode = false
+	if adapter._perform_action(remote_force,"item_interact",{"operation":"forcetron_mode"}).ok:
+		errors.append("The Forcetron must be equipped to change its settings.")
+	local_force.free()
+	remote_force.free()
+	adapter.nodes.player = player
 	var loaded := LoadedPlayer.new()
 	loaded.current_tool = 1
 	var pick: Dictionary = adapter._perform_action(loaded,"item_interact",{"operation":"pick"})

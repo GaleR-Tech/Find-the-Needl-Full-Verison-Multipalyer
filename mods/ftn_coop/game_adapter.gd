@@ -316,6 +316,12 @@ func handle_hotbar_page_input(event: InputEvent) -> bool:
 	if not guest_mode or not nodes.has("player") or not nodes.player.has_method("page_input"): return false
 	return nodes.player.call("page_input",event)==true
 
+func capture_forcetron_input(event: InputEvent) -> String:
+	if not guest_mode or not nodes.has("player") or nodes.player.get("current_tool")!=GameBindings.FORCETRON_TOOL or event.is_echo(): return ""
+	for action in ["forcetron_mode","forcetron_filter"]:
+		if InputMap.has_action(action) and event.is_action_pressed(action): return action
+	return ""
+
 func read_actor_equipment(peer: int) -> Dictionary:
 	return {"tool":int(actors[peer].get("current_tool"))} if actors.has(peer) and is_instance_valid(actors[peer]) else {}
 
@@ -642,6 +648,8 @@ func apply_host_action(actor_id: int, kind: String, payload: Dictionary) -> Dict
 	_previous_frame = frame
 	var event := {"kind":kind,"actor":actor_id,"patch":patch}
 	if kind=="blueprint_place": event.blueprint_id = result.value
+	if kind=="item_interact" and payload.get("operation") in ["forcetron_mode","forcetron_filter"]:
+		event.forcetron = result.value
 	return _ok(event)
 
 func _perform_action(actor: Node, kind: String, payload: Dictionary) -> Dictionary:
@@ -738,6 +746,12 @@ func _perform_action(actor: Node, kind: String, payload: Dictionary) -> Dictiona
 					actor.get("hand").call("drop_held")
 					actor.get("carry").call("drop_all")
 				"throw": actor.call("throw_active_tool")
+				"forcetron_mode", "forcetron_filter":
+					if payload.size()!=1 or actor.get("current_tool")!=GameBindings.FORCETRON_TOOL: return _error("ACTION_INVALID")
+					var tool: Node = actor.get("forcetron")
+					if not is_instance_valid(tool): return _error("CAPABILITY_MISSING")
+					tool.call("step_reach" if payload.operation=="forcetron_mode" else "toggle_filter")
+					return _ok({"reach":tool.get("reach"),"filter":tool.get("only_kind")})
 				_: return _error("ACTION_INVALID")
 		"machine_config":
 			if payload.has("operation"):
@@ -1243,11 +1257,28 @@ func apply_confirmed_event(event: Dictionary) -> Dictionary:
 		if not holds.ok: return _error("SNAPSHOT_INVALID")
 		_loose_module().accept_holds(holds.value)
 	if patch.has("tool_loads"): _tool_loads().accept(patch.tool_loads)
-	if event.get("kind")=="blueprint_place" and event.get("actor")==_local_peer and event.get("blueprint_id") is String:
-		load(MODULE_DIR+"/guest_blueprints.gd").new().confirm_placement(local_player_body(),event.blueprint_id)
+	if event.get("actor")==_local_peer:
+		if event.get("kind")=="blueprint_place" and event.get("blueprint_id") is String:
+			load(MODULE_DIR+"/guest_blueprints.gd").new().confirm_placement(local_player_body(),event.blueprint_id)
+		if event.get("kind")=="item_interact" and event.get("forcetron") is Dictionary:
+			_apply_forcetron_state(event.forcetron)
 	timings.cargo_and_loose = Time.get_ticks_usec()-stamp
 	last_apply_timings = timings
 	return _ok()
+
+func _apply_forcetron_state(value: Dictionary) -> void:
+	var reach: Variant = value.get("reach")
+	var filter: Variant = value.get("filter")
+	if typeof(reach)!=TYPE_INT or reach<0 or reach>2 or not filter is String or filter.length()>64: return
+	var player := local_player_body()
+	if player==null: return
+	var tool: Node = player.get("forcetron")
+	if not is_instance_valid(tool): return
+	tool.set("reach",reach)
+	tool.set("only_kind",filter)
+	if player.get("current_tool")==GameBindings.FORCETRON_TOOL:
+		tool.call("_paint_mode")
+		tool.call("_tell_strip",false)
 
 func apply_guest_buildings(records: Array) -> Dictionary:
 	var world_id: int = nodes.world.get_instance_id()

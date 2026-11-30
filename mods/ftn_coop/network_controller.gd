@@ -383,7 +383,7 @@ func _on_message(peer: int, channel: int, bytes: PackedByteArray) -> void:
 					return
 				if applied.ok and world_sync.action_captures_world and world_sync.revision>previous_revision: _poll_due = 0.0
 				var result := {"sequence":body.sequence,"ok":applied.ok,"code":applied.code}
-				if applied.ok and body.kind in ["purchase","item_interact"] and _adapter.has_method("read_actor_equipment"):
+				if applied.ok and body.kind in ["purchase","item_interact"] and not applied.value.has("forcetron") and _adapter.has_method("read_actor_equipment"):
 					result.equipment = _adapter.read_actor_equipment(peer)
 					_equipment_epochs[peer] = maxi(int(_equipment_epochs.get(peer,0)),body.sequence)
 				if applied.ok and body.kind=="place" and _adapter.has_method("read_actor_build_state"):

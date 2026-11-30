@@ -6,6 +6,7 @@ const FIXTURES := {"assembler.gd":Vector3(15,0,10),"depot.gd":Vector3(22,0,10),
 func seed(adapter: RefCounted) -> void:
 	var builds: Node = adapter.nodes.builds
 	adapter.nodes.tech.call("grant_everything")
+	adapter.nodes.state.call("grant_tool",adapter.nodes.player.call("tool_unlock",8))
 	adapter.nodes.state.set("money",20000.0)
 	adapter.nodes.state.call("depot_add","paper_roll",5)
 	builds.call("add_assembler",FIXTURES["assembler.gd"],0.0)
@@ -21,6 +22,32 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 	var builds: Node = adapter.nodes.builds
 	var tree := check.get_tree()
 	var result := {}
+	var original_tool: int = player.get("current_tool")
+	if not adapter.select_local_tool(8).ok: return _error("FORCETRON_SELECT",result)
+	var tool: Node = player.get("forcetron")
+	var sequences: Array[int] = []
+	for binding in ["forcetron_mode","forcetron_filter"]:
+		player.call("capture_mouse",true)
+		var event := InputEventAction.new()
+		event.action = binding
+		event.pressed = true
+		var action_sequence: int = runtime.network._sequence+1
+		runtime._input(event)
+		if runtime.network._sequence!=action_sequence:
+			return _error("FORCETRON_BINDING_"+binding,result.merged({
+					"tool":player.get("current_tool"),"mouse_mode":Input.mouse_mode,"actions_allowed":runtime.ui.actions_allowed(),
+					"menu_blocking":runtime.guest_menus.blocks_gameplay(),"binding":adapter.capture_forcetron_input(event),
+				},true))
+		sequences.append(action_sequence)
+	for sequence in sequences:
+		var confirmed: Dictionary = await _wait_result(check,sequence)
+		if not confirmed.ok: return _error("FORCETRON_"+confirmed.code,result)
+	for frame in range(75):
+		if tool.get("reach")==1: break
+		await tree.process_frame
+	if tool.get("reach")!=1: return _error("FORCETRON_REPLICA",result)
+	result.forcetron = true
+	if not adapter.select_local_tool(original_tool).ok: return _error("FORCETRON_RESTORE",result)
 	for scenario in [["assembler.gd","production_panel.gd","_on_recipe","motor", "recipe","motor"],
 		["depot.gd","depot_panel.gd","_on_take",null, "paper_roll",4],
 		["depot.gd","depot_panel.gd","_on_keep_choice",false, "depot_refuse",true],

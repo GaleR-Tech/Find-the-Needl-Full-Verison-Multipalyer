@@ -1,5 +1,17 @@
 # Changelog / Änderungen
 
+## 0.2.4 · V19.8
+
+### English
+
+- Supports Find The Needle V19.8 (Steam build 27012155). Everyone in the lobby needs the same game build and mod version.
+- Guests can change the Forcetron’s pickup mode and filter with their game bindings. The host applies each guest’s choice and updates their tool display.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.8 (Steam-Build 27012155). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Gäste können Aufnahmemodus und Filter des Forcetrons über ihre Spielbelegung ändern. Der Host übernimmt die Einstellung für den jeweiligen Gast und aktualisiert dessen Werkzeuganzeige.
+
 ## 0.2.3 · V19.6
 
 ### English

@@ -402,7 +402,11 @@ func _input(event: InputEvent) -> void:
 	if network==null or network.session.state!=network.session.State.PLAYING or not ui.actions_allowed(): return
 	if _is_guest():
 		if not guest_menus.blocks_gameplay() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and event.is_pressed() and not event.is_echo():
-			if _blueprints.handle_input(_adapter.local_player_body(),event): get_viewport().set_input_as_handled()
+			var forcetron_action: String = _adapter.capture_forcetron_input(event) if _adapter.has_method("capture_forcetron_input") else ""
+			if not forcetron_action.is_empty():
+				_request("item_interact",{"operation":forcetron_action})
+				get_viewport().set_input_as_handled()
+			elif _blueprints.handle_input(_adapter.local_player_body(),event): get_viewport().set_input_as_handled()
 		return
 	if not network.session.is_host: return
 	if not event is InputEventKey or not event.pressed or event.echo or not InputMap.has_action("interact") or not event.is_action_pressed("interact"): return

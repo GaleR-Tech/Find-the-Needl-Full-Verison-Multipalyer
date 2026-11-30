@@ -1,6 +1,6 @@
 # FTN-Koop · Testcheckliste
 
-Version 0.2.3 · Steam-Kaufversion V19.6 (Build 27008610).
+Version 0.2.4 · Steam-Kaufversion V19.8 (Build 27012155).
 Niemand wurde automatisch angeschrieben oder eingeladen.
 
 ## Zuerst zwei Personen
