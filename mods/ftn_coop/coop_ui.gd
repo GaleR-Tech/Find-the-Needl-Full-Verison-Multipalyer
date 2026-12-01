@@ -72,6 +72,7 @@ const ERRORS := {
 	"OUT_OF_REACH":"Gehe näher an das Ziel heran und schaue es an.",
 	"BUILD_LOCKED":"Dieses Gebäude ist noch nicht freigeschaltet.",
 	"TOOL_LOCKED":"Dieses Werkzeug ist noch nicht freigeschaltet.",
+	"SILO_HOST_ONLY":"Ein gefülltes Silo kann nur der Host abbauen.",
 	"PLACEMENT_REFUSED":"An dieser Stelle kann das Gebäude nicht platziert werden.",
 	"HOST_ONLY":"Nur der Host kann den gemeinsamen Spielstand speichern.",
 	"SAVE_FAILED":"Der Spielstand konnte nicht gespeichert werden.",

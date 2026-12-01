@@ -4,7 +4,7 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'fixtures/installer_game.ps1')
 if (-not $SetupPath) {
     & (Join-Path $projectRoot 'tools\BuildInstaller.ps1')
-    $SetupPath = Join-Path $projectRoot 'dist\0.2\0.2.4\FTN-Coop-Full-0.2.4-Setup.exe'
+    $SetupPath = Join-Path $projectRoot 'dist\0.2\0.2.5\FTN-Coop-Full-0.2.5-Setup.exe'
 }
 if (-not $Worker) {
     # Isolate Windows Forms and culture changes, and bound unexpected modal dialogs.
@@ -76,7 +76,7 @@ try {
     $directory.Text = $game
     Require ($form.Text -eq 'FTN-Coop · Setup') 'Non-German Windows UI culture did not default to English.'
     Require-Caption $form 'Find The Needle · Co-op'
-    Require-Caption $form 'For the full Steam game (build 27012155).'
+    Require-Caption $form 'For the full Steam game (build 27043574).'
     Require-Caption $form 'Game folder'
     Require-Caption $form 'Browse …'
     Require-Caption $form 'Install'
@@ -90,7 +90,7 @@ try {
     $selector.SelectedIndex = 0
     Require ($form.Text -eq 'FTN-Koop · Installation') 'Choosing Deutsch did not translate the form title.'
     Require-Caption $form 'Find The Needle · Koop'
-    Require-Caption $form 'Für die Steam-Vollversion (Build 27012155).'
+    Require-Caption $form 'Für die Steam-Vollversion (Build 27043574).'
     Require-Caption $form 'Spielordner'
     Require-Caption $form 'Ordner …'
     Require-Caption $form 'Installieren'

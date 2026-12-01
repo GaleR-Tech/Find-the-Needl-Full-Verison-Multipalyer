@@ -76,6 +76,12 @@ func run(_tree: SceneTree) -> Array:
 		invalid.blueprint.costs = [0.0]
 		if module.apply_host(null,invalid).code!="ACTION_INVALID":
 			errors.append("Accepted client-supplied prices.")
+	for check in [["housing",0.486],["housing",1.0],["turn_a",3.5],["turn_b",0.25],["turn_a",-1]]:
+		if not module._valid_field(check[1],0,check[0],"underground_belt",6.0):
+			errors.append("Underground blueprint geometry must accept the game's old and new numeric fields.")
+	for check in [["housing","short"],["housing",0.0],["housing",2.0],["turn_a",true],["turn_b",20.0]]:
+		if module._valid_field(check[1],0,check[0],"underground_belt",6.0):
+			errors.append("Unsupported underground geometry must be refused before native restore: "+str(check))
 	player.build.blueprint_placer.height = NAN
 	var automatic: Dictionary = module.placement_payload(player)
 	if not automatic.ok or not automatic.value.has("height") or automatic.value.height!=null:

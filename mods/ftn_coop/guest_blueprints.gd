@@ -180,6 +180,9 @@ func _valid_field(value: Variant, shape: int, key: String, kind: String, half: f
 					if not _safe_id(property,32) or (property!="at" and not _scalar(link[property])): return false
 			return true
 		0:
+			if kind=="underground_belt":
+				if key=="housing": return _number(value,1.0) and value>0
+				if key in ["turn_a","turn_b"]: return _number(value,4.0)
 			if key=="text" and kind=="yard_sign":
 				return value is String and value.length()<=1024 and not value.to_utf8_buffer().has(0)
 			if key=="kind" and kind not in ["roof","wall"]: return _safe_id(value,64) or _integer(value,0,32)

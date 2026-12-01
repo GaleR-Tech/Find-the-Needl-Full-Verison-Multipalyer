@@ -329,17 +329,24 @@ func read_actor_build_state(peer: int) -> Dictionary:
 	if not actors.has(peer) or not is_instance_valid(actors[peer]) or actors[peer].get("current_tool")!=GameBindings.BUILD_TOOL: return {}
 	var actor: Node = actors[peer]
 	var tool: Node = actor.get("build")
-	return {"id":actor.get("build_id"),"state":tool.get("_state"),"anchor":tool.get("_anchor")}
+	var state := {"id":actor.get("build_id"),"state":tool.get("_state"),"anchor":tool.get("_anchor")}
+	if state.id=="underground_belt": state.underground_away = tool.get("_ug_anchor_away")
+	return state
 
 func apply_local_build_state(value: Dictionary) -> Dictionary:
-	if value.size()!=3 or not value.get("id") is String or value.id.length()>100 or not _safe_native_data(value,0): return _error("ACTION_INVALID")
+	if not value.get("id") is String or value.id.length()>100 or not _safe_native_data(value,0): return _error("ACTION_INVALID")
 	if typeof(value.get("state"))!=TYPE_INT or value.state<0 or value.state>16 or not value.get("anchor") is Vector3 or value.anchor.length()>2048.0: return _error("ACTION_INVALID")
+	var underground: bool = value.id=="underground_belt"
+	if value.size()!=(4 if underground else 3): return _error("ACTION_INVALID")
+	if underground and (not value.get("underground_away") is Vector3 or value.underground_away.length_squared()>1.001):
+		return _error("ACTION_INVALID")
 	if not guest_mode or not nodes.has("player"): return _error("WORLD_NOT_READY")
 	var player: Node = nodes.player
 	if player.get("current_tool")!=GameBindings.BUILD_TOOL or player.get("build_id")!=value.id: return _ok()
 	var tool: Node = player.get("build")
 	tool.set("_state",value.state)
 	tool.set("_anchor",value.anchor)
+	if underground: tool.set("_ug_anchor_away",value.underground_away)
 	# Only restore the confirmed construction stage. Calling primary() here
 	# would spend money and create an unauthorized local building.
 	return _ok()
@@ -709,6 +716,10 @@ func _perform_action(actor: Node, kind: String, payload: Dictionary) -> Dictiona
 			var tool: Node = actor.get("build")
 			var target: Variant = tool.call("dismantle_target")
 			if not target is Node3D or actor.global_position.distance_to(target.global_position) > 8.0: return _error("OUT_OF_REACH")
+			# A guest tap has no native hold confirmation for a stocked silo.
+			if nodes.has("builds") and target in nodes.builds.get("silos"):
+				if int(target.get("stored"))>0 or not target.get("queued").is_empty() or not target.get("pending_needles").is_empty():
+					return _error("SILO_HOST_ONLY")
 			tool.call("dismantle",target,false)
 		"purchase":
 			var shop: Node = nodes.world.get("shop")

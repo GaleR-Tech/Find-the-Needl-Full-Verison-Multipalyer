@@ -2,7 +2,7 @@
 from pathlib import Path
 
 
-def make_game(library, directory="Find The Needle", appid="5160800", build="27012155"):
+def make_game(library, directory="Find The Needle", appid="5160800", build="27043574"):
     steam_apps = Path(library) / "steamapps"
     game = steam_apps / "common" / directory
     game.mkdir(parents=True)

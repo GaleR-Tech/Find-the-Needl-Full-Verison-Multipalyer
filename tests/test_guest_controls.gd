@@ -5,6 +5,10 @@ class BuildStepper extends Node:
 	var placed := 0
 	var _state := 0
 	var _anchor := Vector3.ZERO
+	var _ug_anchor_away := Vector3.ZERO
+	var target: Node3D
+	func dismantle_target() -> Node3D: return target
+	func dismantle(_target: Node3D, _one: bool) -> void: placed += 1
 	func _frame(_delta: float) -> void: pass
 	func status() -> Dictionary: return {"ok":true}
 	func primary() -> void:
@@ -116,7 +120,15 @@ class ForcetronPlayer extends Player:
 		if build.get_parent()==null: add_child(build)
 		add_child(forcetron)
 
-func run(_tree: SceneTree) -> Array[String]:
+class Silo extends Node3D:
+	var stored := 30
+	var queued := []
+	var pending_needles := []
+
+class Workshop extends Node:
+	var silos := []
+
+func run(tree: SceneTree) -> Array[String]:
 	var adapter: RefCounted = load("res://mods/ftn_coop/game_adapter.gd").new()
 	for method in ["local_player_body","select_local_tool","select_local_build","guest_options","set_local_look","shared_summary","pump_local_preview"]:
 		if not adapter.has_method(method): return ["Guest controls must use the verified adapter boundary: "+method]
@@ -194,6 +206,23 @@ func run(_tree: SceneTree) -> Array[String]:
 		adapter.apply_local_build_state(preview)
 		if player.build._anchor!=Vector3(2,0,3): errors.append("A delayed anchor for an old selection must not change a new local selection.")
 		player.build_id = "cabinet"
+	var remote := Player.new()
+	remote.current_tool = 9
+	remote.build_id = "underground_belt"
+	remote.build._state = 1
+	remote.build._anchor = Vector3(3,0,4)
+	remote.build._ug_anchor_away = Vector3.LEFT
+	adapter.actors[2] = remote
+	player.build_id = remote.build_id
+	var under: Dictionary = adapter.read_actor_build_state(2)
+	if under.get("underground_away")!=Vector3.LEFT or not adapter.apply_local_build_state(under).ok or player.build._ug_anchor_away!=Vector3.LEFT:
+		errors.append("The confirmed underground inlet bearing must reach the guest preview.")
+	under.underground_away = Vector3.INF
+	if adapter.apply_local_build_state(under).ok or player.build._ug_anchor_away!=Vector3.LEFT:
+		errors.append("A malformed underground bearing must leave the preview intact.")
+	player.build_id = "cabinet"
+	adapter.actors.erase(2)
+	remote.free()
 	var options: Dictionary = adapter.guest_options()
 	if options.shop.size()!=1 or not options.shop[0].label.contains("Eimer") or options.buildings.size()!=2 or options.upgrades[0].label!="Schneller scannen": errors.append("Guest choices need readable native titles and bounded catalogue IDs.")
 	if panel.factory_calls!=0: errors.append("Reading catalogue titles must not create native menu rows.")
@@ -238,6 +267,24 @@ func run(_tree: SceneTree) -> Array[String]:
 	local_force.free()
 	remote_force.free()
 	adapter.nodes.player = player
+	var shop_floor := Workshop.new()
+	var silo := Silo.new()
+	tree.root.add_child(shop_floor)
+	shop_floor.add_child(silo)
+	shop_floor.add_child(player)
+	shop_floor.silos = [silo]
+	adapter.nodes.builds = shop_floor
+	player.build.target = silo
+	var demolish_count: int = player.build.placed
+	var refused: Dictionary = adapter._perform_action(player,"demolish",{})
+	if refused.code!="SILO_HOST_ONLY" or player.build.placed!=demolish_count:
+		errors.append("A guest tap must preserve a loaded silo and its contents.")
+	silo.stored = 0
+	if not adapter._perform_action(player,"demolish",{}).ok or player.build.placed!=demolish_count+1:
+		errors.append("A guest must still be able to remove an empty silo.")
+	shop_floor.remove_child(player)
+	shop_floor.free()
+	adapter.nodes.erase("builds")
 	var loaded := LoadedPlayer.new()
 	loaded.current_tool = 1
 	var pick: Dictionary = adapter._perform_action(loaded,"item_interact",{"operation":"pick"})

@@ -2,6 +2,7 @@ extends RefCounted
 
 const SETTINGS := "user://ftn_coop/settings.cfg"
 const EN := {
+	"Ein gefülltes Silo kann nur der Host abbauen.":"Only the host can dismantle a silo that contains material or needles.",
 	"Dieses Rezept ist noch nicht freigeschaltet.":"This recipe has not been unlocked yet.",
 	"Die Blaupause ist zu groß für die Koop-Übertragung.":"This blueprint is too large to transfer in co-op.",
 	"Markierung":"Point",

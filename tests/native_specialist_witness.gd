@@ -2,6 +2,8 @@ extends RefCounted
 
 const FIXTURES := {"assembler.gd":Vector3(15,0,10),"depot.gd":Vector3(22,0,10),
 	"power_pole.gd":Vector3(29,0,10),"pipe_pump.gd":Vector3(36,0,10)}
+const SHORT_INLET := Vector3(41,0,10)
+const WIDE_INLET := Vector3(41,0,14)
 
 func seed(adapter: RefCounted) -> void:
 	var builds: Node = adapter.nodes.builds
@@ -15,6 +17,8 @@ func seed(adapter: RefCounted) -> void:
 	builds.call("add_pipe_pump",FIXTURES["pipe_pump.gd"],Basis.IDENTITY,1,0.0)
 	var other: Node3D = builds.call("add_power_pole",Vector3(27,0,8),0.0,false,false)
 	builds.call("join_machine",other,_fixture(builds,"pipe_pump.gd"))
+	builds.call("add_underground_belt",SHORT_INLET,SHORT_INLET+Vector3.RIGHT*4,0.25,0.0)
+	builds.call("_restore_row",{"type":"underground_belt","a":WIDE_INLET,"b":WIDE_INLET+Vector3.RIGHT*4,"turn_b":1})
 
 func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 	var menus: RefCounted = runtime.guest_menus._specialists
@@ -22,6 +26,14 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 	var builds: Node = adapter.nodes.builds
 	var tree := check.get_tree()
 	var result := {}
+	var underground := {}
+	for row in builds.call("to_array"):
+		if row.type=="underground_belt": underground[row.a] = row
+	var short: Dictionary = underground.get(SHORT_INLET,{})
+	var wide: Dictionary = underground.get(WIDE_INLET,{})
+	if not is_equal_approx(float(short.get("housing",0.0)),0.486) or not is_equal_approx(float(short.get("turn_b",0.0)),0.25) or float(wide.get("housing",0.0))!=1.0 or int(wide.get("turn_b",0))!=1:
+		return _error("UNDERGROUND_RESTORE",result.merged({"short":short,"wide":wide}))
+	result.underground = true
 	var original_tool: int = player.get("current_tool")
 	if not adapter.select_local_tool(8).ok: return _error("FORCETRON_SELECT",result)
 	var tool: Node = player.get("forcetron")

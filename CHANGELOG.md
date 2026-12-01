@@ -1,5 +1,19 @@
 # Changelog / Änderungen
 
+## 0.2.5 · V19.9
+
+### English
+
+- Supports Find The Needle V19.9 (Steam build 27043574). Everyone in the lobby needs the same game build and mod version.
+- Guest underground belt previews use the inlet direction confirmed by the host. Blueprints accept both housing sizes and the game’s fractional turn values.
+- The host dismantles stocked silos using the game’s hold-to-remove control.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.9 (Steam-Build 27043574). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Die Gastvorschau für unterirdische Förderbänder übernimmt die vom Host bestätigte Richtung des ersten Anschlusses. Blaupausen unterstützen beide Gehäusegrößen und die neuen Drehwinkel.
+- Gefüllte Silos baut der Host ab, indem er die Abbautaste gedrückt hält.
+
 ## 0.2.4 · V19.8
 
 ### English

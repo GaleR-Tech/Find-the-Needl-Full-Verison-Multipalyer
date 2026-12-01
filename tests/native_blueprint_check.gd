@@ -90,5 +90,17 @@ func _run() -> void:
 	if not placed.ok or socket==null or socket.get("count")!=0 or float(state.get("money"))>=after:
 		get_tree().quit(1)
 		return
+	var belt_plan := source.duplicate(true)
+	belt_plan.id = "isolated-tunnel"
+	belt_plan.rows = [{"type":"underground_belt","a":Vector3(-2,0,0),"b":Vector3(2,0,0),
+		"housing":0.486,"turn_a":0.0,"turn_b":0.0}]
+	player.position = Vector3(-8,0,5)
+	await get_tree().physics_frame
+	var belt_result: Dictionary = mod.apply_host(player,body.merged({"blueprint":belt_plan,"at":Vector3(-8,0,0)},true))
+	var tunnels: Array = manager.call("to_array").filter(func(row): return row.type=="underground_belt")
+	print("NATIVE BLUEPRINT underground=",belt_result," rows=",tunnels)
+	if not belt_result.ok or tunnels.size()!=1 or not is_equal_approx(float(tunnels[0].get("housing",0.0)),0.486):
+		get_tree().quit(1)
+		return
 	print("NATIVE BLUEPRINT PASS")
 	get_tree().quit()

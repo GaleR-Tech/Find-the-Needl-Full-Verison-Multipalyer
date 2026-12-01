@@ -5,7 +5,7 @@ $builder = Join-Path $projectRoot 'tools\Package.ps1'
 if (-not (Test-Path -LiteralPath $builder)) { throw 'Package builder is missing.' }
 & $builder
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archivePath = Join-Path $projectRoot 'dist\0.2\0.2.4\FTN-Coop-Full-0.2.4.zip'
+$archivePath = Join-Path $projectRoot 'dist\0.2\0.2.5\FTN-Coop-Full-0.2.5.zip'
 $archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
 try {
     $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
@@ -22,8 +22,8 @@ try {
         if ($actual -ne (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash) { throw ('Archive differs from source: '+$entry.FullName) }
     }
     $readme = Get-Content (Join-Path $projectRoot 'README.md') -Raw
-    if ($readme -notmatch '0\.2\.4' -or $readme -notmatch '27012155') { throw 'Version and build must be documented.' }
-    if ((Get-Content (Join-Path $projectRoot 'mods\ftn_coop/bootstrap.gd') -Raw) -notmatch 'const VERSION := "0\.2\.4"') { throw 'Documented version differs from runtime.' }
+    if ($readme -notmatch '0\.2\.5' -or $readme -notmatch '27043574') { throw 'Version and build must be documented.' }
+    if ((Get-Content (Join-Path $projectRoot 'mods\ftn_coop/bootstrap.gd') -Raw) -notmatch 'const VERSION := "0\.2\.5"') { throw 'Documented version differs from runtime.' }
 }
 finally { $archive.Dispose() }
 $extractRoot = Join-Path ([IO.Path]::GetTempPath()) ('ftn-coop-package-'+[guid]::NewGuid().ToString('N'))
