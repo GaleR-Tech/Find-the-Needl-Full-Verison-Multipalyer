@@ -13,7 +13,7 @@ func seed(adapter: RefCounted) -> void:
 	adapter.nodes.state.call("depot_add","paper_roll",5)
 	builds.call("add_assembler",FIXTURES["assembler.gd"],0.0)
 	builds.call("add_depot",FIXTURES["depot.gd"],0.0,false)
-	builds.call("add_power_pole",FIXTURES["power_pole.gd"],0.0,false,false)
+	builds.call("add_power_pole",FIXTURES["power_pole.gd"],0.0,false,false,true)
 	builds.call("add_pipe_pump",FIXTURES["pipe_pump.gd"],Basis.IDENTITY,1,0.0)
 	var other: Node3D = builds.call("add_power_pole",Vector3(27,0,8),0.0,false,false)
 	builds.call("join_machine",other,_fixture(builds,"pipe_pump.gd"))
@@ -32,7 +32,8 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 	var short: Dictionary = underground.get(SHORT_INLET,{})
 	var wide: Dictionary = underground.get(WIDE_INLET,{})
 	if not is_equal_approx(float(short.get("housing",0.0)),0.486) or not is_equal_approx(float(short.get("turn_b",0.0)),0.25) or float(wide.get("housing",0.0))!=1.0 or int(wide.get("turn_b",0))!=1:
-		return _error("UNDERGROUND_RESTORE",result.merged({"short":short,"wide":wide}))
+		var received: Array = adapter._guest_buildings.filter(func(row): return row.type=="underground_belt")
+		return _error("UNDERGROUND_RESTORE",{"native":underground.values(),"received":received})
 	result.underground = true
 	var original_tool: int = player.get("current_tool")
 	if not adapter.select_local_tool(8).ok: return _error("FORCETRON_SELECT",result)
@@ -68,6 +69,8 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 		["pipe_pump.gd","water_panel.gd","_on_switch",null, "is_switched_off",true]]:
 		var target := _fixture(builds,scenario[0])
 		if target==null: return _error("FIXTURE_"+scenario[0],result)
+		if scenario[0]=="power_pole.gd":
+			if target.get("hand_wired")!=true: return _error("POWER_MANUAL_WIRING",result)
 		player.global_position = target.global_position+Vector3(0,0,2.5)
 		player.call("set_look",0.0,-0.25)
 		await tree.physics_frame
@@ -117,6 +120,9 @@ func exercise(check: Node, adapter: RefCounted, runtime: Node) -> Dictionary:
 				"is_switched_off": actual = target.call("is_switched_off")
 			if actual==scenario[5]: break
 		if actual!=scenario[5]: return _error("REPLICA_"+scenario[0]+"_"+str(actual),result)
+		if scenario[0]=="power_pole.gd":
+			if target.get("hand_wired")!=true: return _error("POWER_MANUAL_WIRING_AFTER_RENAME",result)
+			result.manual_power_pole = true
 		if scenario[4]=="paper_roll":
 			adapter.nodes.state.depot_kind_changed.disconnect(depot_item_changed)
 			if changed_items!=["paper_roll"]: return _error("DEPOT_ITEM_REFRESH",result)

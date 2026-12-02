@@ -118,6 +118,7 @@ var _summary: Dictionary = {}
 var _update: Button
 var _version_label: Label
 var _required_version := ""
+var _save_failure := ""
 var _settings_toggle: Button
 var _settings_box: VBoxContainer
 var _settings_hint: Label
@@ -294,6 +295,8 @@ func show_error(code: String, details: Dictionary={}) -> void:
 	_error_code = code if ERRORS.has(code) else "UNBEKANNTER_FEHLER"
 	var version: Script = load(get_script().resource_path.get_base_dir()+"/mod_version.gd")
 	_required_version = version.safe_version(details.get("required")) if code=="MOD_MISMATCH" else ""
+	var save_failure: Variant = details.get("save_failure")
+	_save_failure = save_failure.strip_edges() if code=="SAVE_FAILED" and save_failure is String else ""
 	_last_problem = _report_context()
 	_last_problem.error = _error_code
 	if not _required_version.is_empty(): _last_problem.required_mod_version = _required_version
@@ -305,6 +308,7 @@ func show_error(code: String, details: Dictionary={}) -> void:
 func _refresh_error() -> void:
 	if _error==null: return
 	_error.text = "" if _error_code.is_empty() else tr_text(ERRORS.get(_error_code,"Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."))
+	if not _save_failure.is_empty(): _error.text += "\n"+_save_failure
 	_update.visible = _error_code=="MOD_MISMATCH"
 	if _update.visible:
 		_error.text += "\n"+tr_text("Installiert: %s · Lobby benötigt: %s") % [tr_text(_report_version),tr_text(_required_version if not _required_version.is_empty() else "unbekannt")]
@@ -316,6 +320,7 @@ func error_text() -> String:
 func clear_error() -> void:
 	_error_code = ""
 	_required_version = ""
+	_save_failure = ""
 	if _update!=null: _update.visible = false
 	if _error!=null: _error.text = ""
 	_last_problem.clear()

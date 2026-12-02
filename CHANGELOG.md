@@ -1,5 +1,19 @@
 # Changelog / Änderungen
 
+## 0.2.6 · V19.11
+
+### English
+
+- Supports Find The Needle V19.11 (Steam build 27084336). Everyone in the lobby needs the same game build and mod version.
+- Guests receive the manual wiring setting for power poles from the host.
+- If a shared save fails, the host’s F2 menu shows the game’s reason when available.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.11 (Steam-Build 27084336). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Gäste übernehmen die Einstellung für manuell verkabelte Strommasten vom Host.
+- Wenn der gemeinsame Spielstand nicht gespeichert werden kann, zeigt das F2-Menü des Hosts den Grund aus dem Spiel an, sofern das Spiel einen meldet.
+
 ## 0.2.5 · V19.9
 
 ### English

@@ -5,6 +5,8 @@ class World extends Node:
 	var block_save := false
 	var save_ok := true
 	var saved_synchronously := false
+	var save_error := ""
+	func save_fail_text() -> String: return save_error
 	func save_now(background: bool) -> bool:
 		saved_synchronously = not background
 		return save_ok

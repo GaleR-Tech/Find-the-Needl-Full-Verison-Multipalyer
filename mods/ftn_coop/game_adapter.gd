@@ -517,7 +517,11 @@ func capture_world() -> Dictionary:
 func save_host_world() -> Dictionary:
 	if guest_mode or not _save_origin.is_empty(): return _error("HOST_ONLY")
 	var saved := capture_world()
-	return _ok() if saved.ok else saved
+	if saved.ok: return _ok()
+	if saved.code=="SAVE_FAILED" and nodes.world.has_method("save_fail_text"):
+		var reason: String = nodes.world.call("save_fail_text")
+		if not reason.strip_edges().is_empty(): saved.value = reason
+	return saved
 
 func _backup_host_slot(path: String) -> Dictionary:
 	var source := FileAccess.open(path,FileAccess.READ)
@@ -1573,6 +1577,7 @@ func _safe_building_record(row: Dictionary, depth: int, checked_strings: Diction
 			for at in row.off:
 				if not at is Vector3: return false
 		"power_pole":
+			if row.has("hand") and not row.hand is bool: return false
 			if row.has("line_name"):
 				if not _safe_display_text(row.line_name,128): return false
 				data = row.duplicate()

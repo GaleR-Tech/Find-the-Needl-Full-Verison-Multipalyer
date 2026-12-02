@@ -57,9 +57,9 @@ func run(tree: SceneTree) -> Array[String]:
 		return ["Purchase-edition compatibility is not registered yet."]
 	if not bindings.verified_evidence("unknown-build").is_empty():
 		errors.append("An untested build must not inherit verified bindings.")
-	if not bindings.check_evidence(bindings.verified_evidence("27043574")).get("ok", false):
+	if not bindings.check_evidence(bindings.verified_evidence("27084336")).get("ok", false):
 		errors.append("The purchase-edition build must satisfy the game capability gate.")
-	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043575", ""]:
+	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084337", ""]:
 		if bindings.check_evidence(bindings.verified_evidence(unknown_build)).get("ok", false):
 			errors.append("Only explicitly supported builds may satisfy the capability gate: "+unknown_build)
 	var evidence := {
@@ -92,8 +92,15 @@ func run(tree: SceneTree) -> Array[String]:
 	if not captured.get("ok", false) or captured.get("value") != {"hay": 123.0, "loose_strands": 7.0, "version": 66}:
 		errors.append("Capture must use the complete native payload after a synchronous host save.")
 	world.save_ok = false
-	if adapter.capture_world().get("code") != "SAVE_FAILED":
-		errors.append("Failed native save must not return an old snapshot.")
+	world.save_error = "Native save failed"
+	var failed: Dictionary = adapter.capture_world()
+	if failed.get("code") != "SAVE_FAILED" or failed.get("value")!=null:
+		errors.append("Failed world capture must return neither an old snapshot nor local error details.")
+	if adapter.save_host_world().get("value")!=world.save_error:
+		errors.append("Manual host saving must preserve the native failure message.")
+	world.save_error = ""
+	if adapter.save_host_world().get("value")!=null:
+		errors.append("An empty native failure message must use the generic error.")
 	world.save_ok = true
 	saves.block_save = true
 	world.saved_synchronously = false
@@ -129,10 +136,16 @@ func run(tree: SceneTree) -> Array[String]:
 			errors.append("A fixture requires a native placement vector.")
 		var group := {"type":"blueprint_groups","groups":[{"id":1,"bp":"guest-deck","name":"Deck / North","at":Vector3.ZERO,"mk":1,"members":[["deck",Vector3.ONE]]}]}
 		var plugs := {"type":"power_plugs","off":[],"pins":[[Vector3.ZERO,Vector3.ONE]]}
-		var pole := {"type":"power_pole","position":Vector3.ONE,"line_name":"North / Yard"}
+		var pole := {"type":"power_pole","position":Vector3.ONE,"line_name":"North / Yard","hand":true}
 		snapshot.buildings = [group,plugs,pole]
 		if not fresh._snapshot_valid(snapshot) or not fresh._patch_valid({"buildings":snapshot.buildings}):
 			errors.append("Native infrastructure and blueprint metadata must survive joining and live updates.")
+		pole.hand = "true"
+		if fresh._snapshot_valid(snapshot) or fresh._patch_valid({"buildings":snapshot.buildings}):
+			errors.append("The native manual wiring flag must be a Boolean.")
+		pole.erase("hand")
+		if not fresh._snapshot_valid(snapshot) or not fresh._patch_valid({"buildings":snapshot.buildings}):
+			errors.append("Power poles without a manual wiring flag must still load.")
 		plugs.pins = [["not a position",Vector3.ONE]]
 		if fresh._snapshot_valid(snapshot) or fresh._patch_valid({"buildings":snapshot.buildings}):
 			errors.append("Malformed power pin data must be refused before native restore.")

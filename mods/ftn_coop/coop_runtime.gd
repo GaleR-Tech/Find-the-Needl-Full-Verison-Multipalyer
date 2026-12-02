@@ -161,7 +161,7 @@ func _save() -> void:
 		ui.show_error("HOST_ONLY")
 		return
 	var result: Dictionary = network.save_session.save_host()
-	if not result.ok: ui.show_error(result.code)
+	if not result.ok: ui.show_error(result.code,{"save_failure":result.value})
 	else: ui.show_saved()
 
 func _copy_report() -> void:
@@ -302,7 +302,7 @@ func _stopped() -> void:
 		_was_host = false
 		await get_tree().process_frame
 		var saved: Dictionary = network.save_session.save_host()
-		if not saved.ok: ui.show_error(saved.code)
+		if not saved.ok: ui.show_error(saved.code,{"save_failure":saved.value})
 		else: ui.show_saved(false)
 
 func _on_panel_toggled(open: bool) -> void:
