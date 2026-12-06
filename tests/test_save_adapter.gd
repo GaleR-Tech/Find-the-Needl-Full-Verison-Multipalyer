@@ -19,11 +19,13 @@ func run(tree: SceneTree) -> Array[String]:
 	adapter.bind(tree.root)
 	var opened: Dictionary = await adapter.restore_guest_world(snapshot,"0123456789abcdef0123456789abcdef")
 	if not opened.ok or not adapter.guest_mode or saves.directory==original: errors.append("Guest loading from the main menu must use isolated native storage.")
+	if saves.current_power_rule!=1: errors.append("A guest world must use the native power rule selected by the loaded save.")
 	var guest_directory: String = saves.directory
 	if adapter.save_host_world().code!="HOST_ONLY" or FileAccess.get_sha256(path)!=before: errors.append("Guest loading and save attempts must preserve the offline slot exactly.")
 	var closed: Dictionary = await adapter.close_guest_world()
 	if tree.current_scene==null or tree.current_scene.scene_file_path!="res://tests/fixtures/save_menu.tscn": errors.append("Cleanup must not report completion before the actual menu scene has entered the tree.")
 	if not closed.ok or adapter.guest_mode or saves.directory!=original or saves.current_slot!=0 or saves.block_save or FileAccess.get_sha256(path)!=before: errors.append("Guest cleanup must unload its world before restoring the original save directory and flags.")
+	if saves.current_power_rule!=0: errors.append("Leaving a guest world must restore the local power-grid rule.")
 	if DirAccess.dir_exists_absolute(guest_directory): errors.append("Successful guest departure must remove its owned temporary native slot directory.")
 	await adapter.restore_guest_world(snapshot,"0123456789abcdef0123456789abcdef")
 	var retry_directory: String = saves.directory

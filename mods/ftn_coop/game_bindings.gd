@@ -1,7 +1,7 @@
 extends RefCounted
 
 const STEAM_APP_ID := "5160800"
-const SUPPORTED_BUILD := "27084336"
+const SUPPORTED_BUILD := "27182212"
 const FORCETRON_TOOL := 8
 const BUILD_TOOL := 9
 

@@ -2,6 +2,7 @@ extends RefCounted
 
 class Saves extends Node:
 	var current_slot := 0
+	var current_power_rule := 0
 	var block_save := false
 	var directory := ""
 	var pending: Dictionary = {}
@@ -34,3 +35,4 @@ class Saves extends Node:
 	func begin_load(slot: int) -> void:
 		current_slot = slot
 		pending = _read(slot)
+		current_power_rule = 1

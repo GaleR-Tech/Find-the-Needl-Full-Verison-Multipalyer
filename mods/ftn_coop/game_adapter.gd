@@ -3,7 +3,7 @@ extends RefCounted
 const MODULE_DIR := "res://mods/ftn_coop"
 const GameBindings = preload("res://mods/ftn_coop/game_bindings.gd")
 const HOTBAR_FIELDS := ["hotbar", "hotbar_page", "hotbar_pages"]
-const SAVE_MODE_FIELDS := ["current_sandbox", "current_cozy", "new_run_tutorial"]
+const SAVE_MODE_FIELDS := ["current_sandbox", "current_cozy", "new_run_tutorial", "current_power_rule"]
 const BUILD_METADATA := ["blueprint_groups","power_tags","power_plugs","splitter_routes"]
 
 const SCRIPT_PATHS := {

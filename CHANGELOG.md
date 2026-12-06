@@ -1,5 +1,17 @@
 # Changelog / Änderungen
 
+## 0.2.7 · V19.16
+
+### English
+
+- Supports Find The Needle V19.16 (Steam build 27182212). Everyone in the lobby needs the same game build and mod version.
+- When guests leave a session, their game restores the power-grid rule from before they joined.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.16 (Steam-Build 27182212). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Beim Verlassen einer Gastpartie stellt die Mod die Stromnetzregel wieder her, die vor dem Beitritt galt.
+
 ## 0.2.6 · V19.11
 
 ### English
