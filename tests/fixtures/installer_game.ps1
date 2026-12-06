@@ -3,7 +3,7 @@ function New-FtnTestGame {
         [string]$Library,
         [string]$Directory = 'Find The Needle',
         [string]$AppId = '5160800',
-        [string]$Build = '27182212'
+        [string]$Build = '27187539'
     )
     $steamApps = Join-Path $Library 'steamapps'
     $game = Join-Path $steamApps ('common/' + $Directory)

@@ -1,5 +1,15 @@
 # Changelog / Änderungen
 
+## 0.2.8 · V19.17
+
+### English
+
+- Supports Find The Needle V19.17 (Steam build 27187539). Everyone in the lobby needs the same game build and mod version.
+
+### Deutsch
+
+- Unterstützt Find The Needle V19.17 (Steam-Build 27187539). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+
 ## 0.2.7 · V19.16
 
 ### English

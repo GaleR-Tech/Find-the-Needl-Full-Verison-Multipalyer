@@ -57,9 +57,9 @@ func run(tree: SceneTree) -> Array[String]:
 		return ["Purchase-edition compatibility is not registered yet."]
 	if not bindings.verified_evidence("unknown-build").is_empty():
 		errors.append("An untested build must not inherit verified bindings.")
-	if not bindings.check_evidence(bindings.verified_evidence("27182212")).get("ok", false):
+	if not bindings.check_evidence(bindings.verified_evidence("27187539")).get("ok", false):
 		errors.append("The purchase-edition build must satisfy the game capability gate.")
-	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182213", ""]:
+	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182212", "27187540", ""]:
 		if bindings.check_evidence(bindings.verified_evidence(unknown_build)).get("ok", false):
 			errors.append("Only explicitly supported builds may satisfy the capability gate: "+unknown_build)
 	var evidence := {
