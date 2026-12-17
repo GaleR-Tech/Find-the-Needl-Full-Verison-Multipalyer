@@ -80,12 +80,14 @@ function Test-NativeAgreement($Reports) {
 }
 
 function Get-NativeLogErrors {
-    foreach ($logPath in $nativeLogPaths) {
+    for ($peer = 0; $peer -lt $nativeLogPaths.Count; $peer++) {
+        $logPath = $nativeLogPaths[$peer]
         if (-not (Test-Path -LiteralPath $logPath)) { continue }
         $lines = @(Get-Content -LiteralPath $logPath)
         for ($index=0; $index -lt $lines.Count; $index++) {
             if ($lines[$index] -notmatch 'SCRIPT ERROR:|^ERROR:') { continue }
             if ($lines[$index] -eq 'ERROR: Parameter "material" is null.' -and $index+1 -lt $lines.Count -and $lines[$index+1] -match 'servers\\rendering\\dummy\\storage\\material_storage\.cpp') { continue }
+            if ($peer -in $nativeHeadlessPeers -and $lines[$index] -eq 'ERROR: Parameter "t" is null.' -and $index+1 -lt $lines.Count -and $lines[$index+1] -match 'at: texture_2d_get \(.+rendering[\\/]dummy[\\/]storage[\\/]texture_storage\.h:') { continue }
             $lines[$index]
         }
     }
@@ -123,7 +125,7 @@ for ($nativeIndex=0; $nativeIndex -lt $Players; $nativeIndex++) {
     $privateUserName = 'FTN-Coop-Native-' + $nativeRunId + '-' + $nativeIndex
     $privateUserRoot = Join-Path $env:APPDATA $privateUserName
     $privateUserRoots += $privateUserRoot
-    New-Item -Path $privateUserRoot -ItemType Directory -Force | Out-Null
+    New-Item -Path (Join-Path $privateUserRoot 'saves') -ItemType Directory -Force | Out-Null
     $originalShaderCache = Join-Path $gameUserRoot 'shader_cache'
     if (-not $peerHeadless -and (Test-Path -LiteralPath $originalShaderCache)) { Copy-Item -LiteralPath $originalShaderCache -Destination $privateUserRoot -Recurse }
     $testOverride = "[autoload]`nFtnCoop=`"*mods/ftn_coop/bootstrap.gd`"`n`n[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"$privateUserName`"`n"

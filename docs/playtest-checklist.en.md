@@ -2,13 +2,13 @@
 
 English · [Deutsch](playtest-checklist.md)
 
-Version 0.2.8 · Steam purchase edition V19.17 (build 27187539).
+Version 0.2.9 · Steam purchase edition V20.4 (build 27482856).
 No one has been contacted or invited automatically.
 
 ## First, two people
 
 - [ ] Both use the same game build and mod version. First verify Linux/Proton locally if either uses Linux.
-- [ ] An older mod version is refused with installed/required versions and a download link; after both install 0.1.1 and restart, joining can be retried.
+- [ ] An older mod version is refused. The error shows the installed and required versions and a download link. Both players install the required version, restart the game and retry.
 - [ ] Both start through Steam with different accounts on different computers
       and Internet connections; the Steam overlay is available.
 - [ ] The host loads their own test save, creates a private session and sends an invitation.
@@ -48,15 +48,15 @@ Record the date, game build, mod version, participant count, Internet connection
 and exact steps when an error occurs. Do not copy account credentials or complete
 save files into a public report.
 
-## Linux 0.1.1 verification
+## Linux verification
 
 - [ ] Run the downloaded Linux installer on Ubuntu or Mint; check both languages and a folder with spaces.
 - [ ] Test install, update from an existing version, and removal; verify unchanged saves, other mods and original game files.
 - [ ] Start the purchase build through Steam Proton; verify F2, Steam overlay, invitations and world loading.
-- [ ] Test Windows-host/Linux-guest, then Linux-host/Windows-guest, with matching 0.1.1 packages.
+- [ ] Test Windows-host/Linux-guest, then Linux-host/Windows-guest, with matching mod versions.
 - [ ] Record distribution, Python version, Proton version and result.
 
-## Guest controls and synchronization in 0.1.1
+## Guest controls and synchronization
 
 - [ ] Sprint with Shift until stamina is depleted; release and recover. Try a personal remapping.
 - [ ] Open native B / Tab / T / Escape menus; movement stops, purchases debit the host once, and leaving cleans up the session.
@@ -66,7 +66,7 @@ save files into a public report.
 - [ ] End hosting while a guest equips a shared tool; save and reload the host and verify the unlock remains.
 - [ ] For a Linux host crash, record Proton/distribution versions and capture a local Proton log. Review it for private information before sharing.
 
-## 0.1.1 regression checks
+## Regression checks
 
 - [ ] Host and guest carry hay simultaneously with separate shovels/forks; drop and throw on each side without moving the other's load.
 - [ ] Drop an empty tool; its copy stays on the ground and that player's hands remain empty until a deliberate new selection, including under Internet delay.
@@ -78,7 +78,7 @@ save files into a public report.
 - [ ] Compare the gate countdown on host and guest after joining and after host pause/resume. Check that the guest's own profile time was not overwritten.
 - [ ] During recovery, old in-flight world events must not restart native loading. Copy a failure report and check its recovery cause before sharing.
 
-## 0.1.1 send-buffer and native-render checks
+## Send-buffer and native-render checks
 
 - [ ] Keep the host moving while a guest joins; the guest reaches play without another ordinary loading screen.
 - [ ] Repeat with a slow connection or about 500 ms latency; shared purchases and hay changes remain ordered.
@@ -87,7 +87,7 @@ save files into a public report.
 - [ ] Restart/recreate the host lobby and verify that a fresh invitation works. An old closed lobby may report LOBBY_NOT_FOUND.
 - [ ] Repeat on a Linux/Proton host and with separate Steam accounts over the Internet; record failures rather than assuming the local Windows checks establish these platforms.
 
-## 0.1.1: performance, hotbar and tool loads
+## Performance, hotbar and tool loads
 
 - [ ] With hidden locked tools, number keys select the displayed hotbar symbol, including belts and arms.
 - [ ] Shovel and pitchfork loads show the confirmed count/capacity and Full indication; emptying clears the load. Held straw follows the local tool and released straw returns to the host's world position.
@@ -95,7 +95,7 @@ save files into a public report.
 - [ ] With no guest connected, compare arm hay pickup and belt output before/after starting a session, with F2 open/closed. Record power and the native arm fault text; verify that loaded arms retain their hay through delivery while hosting.
 - [ ] All guests see conveyor, lift and hay-stair loads moving and disappearing when removed, without extra objects appearing beside the machine. Check again after rebuilding and rejoining.
 
-## 0.1.1: populated worlds, hand-held hay and quests
+## Populated worlds, hand-held hay and quests
 
 - [ ] In the affected saved world, compare guest latency and action delay for at least a minute after joining, with the same players and running factory. Compare with a new world. A synthetic traffic benchmark is not an Internet latency result.
 - [ ] Carry hay in the normal hand, turn and walk, then throw and drop it. Check hand, shovel, pitchfork and carried props for jumps when host data arrives. Confirm released objects have one authoritative owner and position.

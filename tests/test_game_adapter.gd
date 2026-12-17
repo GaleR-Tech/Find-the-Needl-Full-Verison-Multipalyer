@@ -2,6 +2,10 @@ extends RefCounted
 
 const RenderFieldBase = preload("res://tests/fixtures/render_field.gd")
 
+class FactoryBoundary extends RefCounted:
+	static var joins := 0
+	static func join_now() -> void: joins += 1
+
 class VisualField extends Node:
 	var eye := Vector3.INF
 	func tick_lod(value: Vector3) -> void: eye = value
@@ -57,9 +61,9 @@ func run(tree: SceneTree) -> Array[String]:
 		return ["Purchase-edition compatibility is not registered yet."]
 	if not bindings.verified_evidence("unknown-build").is_empty():
 		errors.append("An untested build must not inherit verified bindings.")
-	if not bindings.check_evidence(bindings.verified_evidence("27187539")).get("ok", false):
+	if not bindings.check_evidence(bindings.verified_evidence("27482856")).get("ok", false):
 		errors.append("The purchase-edition build must satisfy the game capability gate.")
-	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182212", "27187540", ""]:
+	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182212", "27187539", "27482855", "27482857", ""]:
 		if bindings.check_evidence(bindings.verified_evidence(unknown_build)).get("ok", false):
 			errors.append("Only explicitly supported builds may satisfy the capability gate: "+unknown_build)
 	var evidence := {
@@ -88,6 +92,13 @@ func run(tree: SceneTree) -> Array[String]:
 	var saves: Node = fixture.Saves.new()
 	saves.world = world
 	adapter.nodes = {"world": world, "saves": saves}
+	if "_factory_clock" in adapter:
+		adapter._factory_clock = FactoryBoundary
+		adapter.capture_world()
+		if FactoryBoundary.joins!=1: errors.append("Native factory work must finish before the host captures a save.")
+		adapter._factory_clock = null
+	else:
+		errors.append("Native saves must use a factory thread boundary.")
 	var captured: Dictionary = adapter.capture_world()
 	if not captured.get("ok", false) or captured.get("value") != {"hay": 123.0, "loose_strands": 7.0, "version": 66}:
 		errors.append("Capture must use the complete native payload after a synchronous host save.")

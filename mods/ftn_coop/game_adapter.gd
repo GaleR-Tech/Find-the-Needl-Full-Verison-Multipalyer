@@ -2,6 +2,7 @@ extends RefCounted
 
 const MODULE_DIR := "res://mods/ftn_coop"
 const GameBindings = preload("res://mods/ftn_coop/game_bindings.gd")
+const FACTORY_CLOCK := "res://scripts/build/factory_clock.gd"
 const HOTBAR_FIELDS := ["hotbar", "hotbar_page", "hotbar_pages"]
 const SAVE_MODE_FIELDS := ["current_sandbox", "current_cozy", "new_run_tutorial", "current_power_rule"]
 const BUILD_METADATA := ["blueprint_groups","power_tags","power_plugs","splitter_routes"]
@@ -51,6 +52,7 @@ var _guest_field: RefCounted
 var _guest_view: RefCounted
 var _tool_load_state: RefCounted
 var _build_capture: RefCounted
+var _factory_clock: Script
 var _guest_belts: Dictionary = {}
 var _guest_belts_ready := false
 var _guest_belts_world := 0
@@ -216,7 +218,13 @@ func bind(root: Node) -> Dictionary:
 			var member: Variant = nodes.world.get(role)
 			if member is Node:
 				nodes[role] = member
+	if nodes.has("world") and _factory_clock==null and ResourceLoader.exists(FACTORY_CLOCK):
+		_factory_clock = load(FACTORY_CLOCK)
 	return candidate_report()
+
+func _join_factory_step() -> void:
+	# The V20.4 factory can still be writing belt and machine state off-thread.
+	if _factory_clock!=null: _factory_clock.call("join_now")
 
 func candidate_report() -> Dictionary:
 	var report := {}
@@ -493,6 +501,7 @@ func capture_world() -> Dictionary:
 		return {"ok": false, "code": "HOST_ONLY", "value": null}
 	if not bool(world.get("_built")):
 		return {"ok": false, "code": "WORLD_NOT_READY", "value": null}
+	_join_factory_step()
 	# Let the game account for tools, machines and loose hay in its own format.
 	var slot := int(saves.get("current_slot"))
 	var path: String = saves.call("slot_path",slot)
@@ -644,6 +653,7 @@ func apply_host_action(actor_id: int, kind: String, payload: Dictionary) -> Dict
 	if _previous_frame.is_empty():
 		_previous_frame = _live_frame()
 		if _previous_frame.is_empty(): return _error(last_sync_error if not last_sync_error.is_empty() else "WORLD_NOT_READY")
+	_join_factory_step()
 	var result := _perform_action(actor,kind,payload)
 	if not result.ok: return result
 	var missions: Node = nodes.world.get("missions")
@@ -789,6 +799,7 @@ func _live_frame() -> Dictionary:
 			last_sync_error = "WORLD_NOT_READY"
 			return {}
 	last_sync_error = ""
+	_join_factory_step()
 	if _build_capture==null: _build_capture = load(MODULE_DIR+"/live_build_capture.gd").new()
 	var buildings: Dictionary = _build_capture.capture(nodes.builds)
 	if not buildings.ok:
@@ -902,6 +913,7 @@ func set_guest_mode(enabled: bool) -> Dictionary:
 	if not nodes.has("saves"): return _error("CAPABILITY_MISSING")
 	var has_world: bool = nodes.has("world") and is_instance_valid(nodes.world)
 	if enabled:
+		if has_world: _join_factory_step()
 		if not guest_mode:
 			_guest_save_block = nodes.saves.get("block_save")==true
 			if has_world:

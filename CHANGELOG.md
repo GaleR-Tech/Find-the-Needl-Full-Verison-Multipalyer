@@ -1,5 +1,17 @@
 # Changelog / Änderungen
 
+## 0.2.9 · V20.4
+
+### English
+
+- Supports Find The Needle V20.4 (Steam build 27482856). Everyone in the lobby needs the same game build and mod version.
+- Waits for the background factory step before synchronizing the world or applying a guest action.
+
+### Deutsch
+
+- Unterstützt Find The Needle V20.4 (Steam-Build 27482856). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Wartet auf den Abschluss der Fabriksimulation im Hintergrund, bevor die Mod die Welt abgleicht oder eine Gastaktion ausführt.
+
 ## 0.2.8 · V19.17
 
 ### English
