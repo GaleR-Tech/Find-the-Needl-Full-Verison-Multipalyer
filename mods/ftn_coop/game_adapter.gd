@@ -1389,7 +1389,7 @@ func _apply_guest_state(authoritative: Dictionary) -> void:
 			["hay_changed",["hay_total","hay_dug","hay_returned"],[authoritative.get("hay_total",0.0),authoritative.get("hay_dug",0.0)]],
 			["hay_sold_changed",["hay_sold"],[authoritative.get("hay_sold",0.0)]],
 			["best_combo_changed",["best_combo"],[authoritative.get("best_combo",0)]],
-			["collection_loaded",["needle_positions","needle_taken","needle_type","discovered","needle_stock","needles_by_type","needle_out","needle_loose","needle_loose_at","needles_found"],[]],
+			["collection_loaded",["needle_positions","needle_taken","needle_type","discovered","needle_stock","needles_by_type","needle_out","needle_loose","needle_loose_at","needle_loose_on","needle_sheet_read","needles_found"],[]],
 			["hotbar_changed",["hotbar","hotbar_pages","hotbar_page","recent_builds","fresh_builds","fresh_since"],[]],
 			["tools_changed",["owned_tools"],[]],
 			["gifts_changed",["gifts","gifts_given","gift_card_due","missions_paid"],[]],

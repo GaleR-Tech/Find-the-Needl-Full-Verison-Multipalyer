@@ -4,10 +4,20 @@ class Player extends Node:
 	var current_tool := 1
 
 class Network extends Node:
+	var session: Node
 	var _transport: Node
 
 class Runtime extends Node:
 	var ui: CanvasLayer
+
+class InterruptedCheck extends "res://tests/native_performance_check.gd":
+	func _read(_name: String) -> Dictionary:
+		_fatal = "HOST_LEFT"
+		return {}
+
+class MissingWorld extends RefCounted:
+	func exercise(_check: Node, _adapter: RefCounted, _runtime: Node) -> Dictionary:
+		return {"ok":false,"code":"UNDERGROUND_RESTORE"}
 
 func run(tree: SceneTree) -> Array[String]:
 	var errors: Array[String] = []
@@ -42,6 +52,25 @@ func run(tree: SceneTree) -> Array[String]:
 	diagnostic._check_guest_load_visuals()
 	if not diagnostic._checks.get("tool_load_emptied",false) or runtime.ui._tool_feedback.visible:
 		errors.append("Removing a controlled actor must clear its tool display and count as a confirmed end of that native load.")
+	var interrupted := InterruptedCheck.new()
+	interrupted._network = network
+	network.session = session
+	interrupted._index = 1
+	interrupted._specialist = MissingWorld.new()
+	interrupted._adapter = adapter
+	var guest := preload("res://tests/fixtures/actor_factory_boundary.gd").Actor.new()
+	adapter.nodes.player = guest
+	await interrupted._guest_actions()
+	if interrupted._fatal!="HOST_LEFT" or interrupted._checks.has("specialist"):
+		errors.append("Losing the host before measurement must not run a building check on the unloaded world.")
+	interrupted._stage = "waiting"
+	interrupted._fatal = "TEST_TIMEOUT"
+	session.state = session.State.OFFLINE
+	await interrupted._guest_actions()
+	if interrupted._stage!="waiting" or interrupted._fatal!="TEST_TIMEOUT":
+		errors.append("A failed join must not mark the guest ready or replace the failure reason.")
+	interrupted.free()
+	guest.free()
 	for node in [runtime.ui,runtime,session,network,wire,player]: node.free()
 	diagnostic.free()
 	return errors

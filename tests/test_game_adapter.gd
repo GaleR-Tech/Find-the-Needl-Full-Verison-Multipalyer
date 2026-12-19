@@ -61,9 +61,9 @@ func run(tree: SceneTree) -> Array[String]:
 		return ["Purchase-edition compatibility is not registered yet."]
 	if not bindings.verified_evidence("unknown-build").is_empty():
 		errors.append("An untested build must not inherit verified bindings.")
-	if not bindings.check_evidence(bindings.verified_evidence("27482856")).get("ok", false):
+	if not bindings.check_evidence(bindings.verified_evidence("27537364")).get("ok", false):
 		errors.append("The purchase-edition build must satisfy the game capability gate.")
-	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182212", "27187539", "27482855", "27482857", ""]:
+	for unknown_build in ["25963876", "26260645", "26547680", "26646592", "26825799", "26999922", "27008610", "27012155", "27028512", "27043574", "27084336", "27170997", "27182212", "27187539", "27482856", "27537363", "27537365", ""]:
 		if bindings.check_evidence(bindings.verified_evidence(unknown_build)).get("ok", false):
 			errors.append("Only explicitly supported builds may satisfy the capability gate: "+unknown_build)
 	var evidence := {
@@ -500,6 +500,17 @@ func live_state_checks(errors: Array[String]) -> void:
 	changed.needle_stock = [1]
 	adapter.apply_confirmed_event({"patch":{"state":changed}})
 	if is_instance_valid(original): errors.append("A changed collection must still refresh its native UI.")
+	var collection_updates := [0]
+	state.collection_loaded.connect(func(): collection_updates[0] += 1)
+	for update in [{"needle_loose_on":[{"index":1,"kind":"belt"}]},{"needle_sheet_read":true}]:
+		var expected: int = collection_updates[0]+1
+		var received: Dictionary = adapter.apply_confirmed_event({"patch":{"state_delta":update}})
+		if not received.ok or collection_updates[0]!=expected:
+			errors.append("V20.5 needle location and board updates must refresh the native guest collection.")
+		adapter.apply_confirmed_event({"patch":{"state_delta":update}})
+		if collection_updates[0]!=expected:
+			errors.append("Unchanged V20.5 needle fields must preserve the native guest collection UI.")
+		changed.merge(update,true)
 	var depot_events: Array[String] = []
 	state.depot_kind_changed.connect(func(id: String): depot_events.append(id))
 	state.depot_changed.connect(func(): depot_events.append("*"))

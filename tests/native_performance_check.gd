@@ -144,6 +144,7 @@ func run(base: String, args: PackedStringArray) -> Dictionary:
 
 func _guest_actions() -> void:
 	while _network.session.state!=_network.session.State.PLAYING and _fatal.is_empty(): await get_tree().process_frame
+	if not _fatal.is_empty(): return
 	_join_ms = Time.get_ticks_msec()-_began
 	_stage = "collab_ready"
 	_write("RUNNING")
@@ -154,6 +155,7 @@ func _guest_actions() -> void:
 			break
 	while _read("host").get("stage")!="measuring" and _fatal.is_empty():
 		await get_tree().create_timer(0.1).timeout
+	if not _fatal.is_empty(): return
 	if _specialist!=null and _index==1:
 		var proof: Dictionary = await _specialist.exercise(self,_adapter,_runtime)
 		_checks.specialist = proof

@@ -1,15 +1,15 @@
-# FTN-Coop Full · 0.2.9
+# FTN-Coop Full · 0.2.10
 
 ## Deutsch
 
 FTN-Coop Full ist eine inoffizielle Koop-Mod für die Steam-Kaufversion von Find The Needle. Ein Spieler hostet die Welt und kann bis zu drei Freunde einladen. Der gemeinsame Spielstand liegt beim Host.
 
-Version **0.2.9** ist für **V20.4** der Steam-Kaufversion (App **5160800**, Build **27482856**) vorgesehen. Alle Spieler brauchen denselben Spiel-Build und dieselbe Mod-Version. Die Demo hat ein [eigenes Projekt mit Downloads](https://github.com/GaleR-Tech/FTN-Coop).
+Version **0.2.10** ist für **V20.5** der Steam-Kaufversion (App **5160800**, Build **27537364**) vorgesehen. Alle Spieler brauchen denselben Spiel-Build und dieselbe Mod-Version. Die Demo hat ein [eigenes Projekt mit Downloads](https://github.com/GaleR-Tech/FTN-Coop).
 
 ### Installation und Spielstart
 
-1. Spiel schließen. Unter Windows `FTN-Coop-Full-0.2.9-Setup.exe` starten. Beim ZIP zuerst entpacken und `Installieren.cmd` starten.
-2. Den Steam-Spielordner prüfen und **Installieren** wählen. Unter Linux mit Steam Proton `python3 FTN-Coop-Full-0.2.9-Linux.run` ausführen. Für ein Terminal ohne Tk `--cli` anhängen.
+1. Spiel schließen. Unter Windows `FTN-Coop-Full-0.2.10-Setup.exe` starten. Beim ZIP zuerst entpacken und `Installieren.cmd` starten.
+2. Den Steam-Spielordner prüfen und **Installieren** wählen. Unter Linux mit Steam Proton `python3 FTN-Coop-Full-0.2.10-Linux.run` ausführen. Für ein Terminal ohne Tk `--cli` anhängen.
 3. Das Spiel über Steam starten. Eine Welt laden und mit **F2** eine private Sitzung starten. Freunde über das Steam-Overlay einladen.
 
 Die Mod lässt sich über denselben Installer entfernen. Audio, Steuerung, Oberfläche, Anzeige und Grafik bleiben beim jeweiligen Spieler. Der Host gibt die Gameplay-Einstellungen vor, einschließlich der Staus durch Schrott.

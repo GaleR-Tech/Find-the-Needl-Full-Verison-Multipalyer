@@ -1,5 +1,17 @@
 # Changelog / Änderungen
 
+## 0.2.10 · V20.5
+
+### English
+
+- Supports Find The Needle V20.5 (Steam build 27537364). Everyone in the lobby needs the same game build and mod version.
+- Refreshes the native guest collection when the host updates the new needle location or board state.
+
+### Deutsch
+
+- Unterstützt Find The Needle V20.5 (Steam-Build 27537364). Alle in der Lobby brauchen denselben Spiel-Build und dieselbe Mod-Version.
+- Aktualisiert die Nadelsammlung beim Gast, wenn der Host neue Angaben zum Fundort oder zur Nadeltafel überträgt.
+
 ## 0.2.9 · V20.4
 
 ### English

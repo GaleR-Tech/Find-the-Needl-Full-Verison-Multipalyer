@@ -36,7 +36,7 @@ class LiveState extends Node:
 	signal depot_changed
 	signal depot_kind_changed(id: String)
 	signal money_changed(amount: float)
-	var data := {"money":10.0,"mission_index":0,"mission_id":"first_hay","needle_stock":[0],"depot_stock":{},"depot_no_drones":[]}
+	var data := {"money":10.0,"mission_index":0,"mission_id":"first_hay","needle_stock":[0],"needle_loose_on":[],"needle_sheet_read":false,"depot_stock":{},"depot_no_drones":[]}
 	func to_dict() -> Dictionary: return data
 	func from_dict(value: Dictionary) -> void:
 		data = value.duplicate(true)
